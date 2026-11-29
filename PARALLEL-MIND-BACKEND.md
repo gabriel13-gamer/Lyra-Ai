@@ -1,8 +1,8 @@
 # Lyra Parallel Mind — backend contract
 
-The included frontend module sends:
+Parallel Mind sends one request through Lyra's normal API client, so it uses the same API base (`window.__API_BASE__`) and the same `Authorization: Bearer <token>` header as the rest of the app.
 
-`POST /api/parallel-mind` (same-origin, JSON)
+`POST /api/parallel-mind` (JSON)
 
 ```json
 {
@@ -14,15 +14,21 @@ The included frontend module sends:
 Expected successful response:
 
 ```json
-{ "result": "Markdown/text synthesis..." }
+{
+  "result": "Markdown synthesis…",
+  "drafts": [{ "perspective": "Inventor", "text": "…" }],
+  "critique": "Markdown critique…"
+}
 ```
+
+Only `result` is required. When `drafts` and `critique` are present, the panel shows them in collapsible sections under the final answer. Errors should return a non-2xx status with `{ "detail": "message" }` or `{ "error": "message" }`.
 
 ## Suggested backend workflow
 
-1. Validate prompt and authenticated user's quotas.
-2. Generate independent drafts from Inventor, Analyst and Builder (parallel requests if supported).
-3. Have Critic evaluate the drafts, identify assumptions, weaknesses and disagreements.
-4. Have Synthesizer produce a final answer using the drafts and critique. Include uncertainty and unresolved disagreements rather than claiming consensus.
-5. Return `{ "result": "..." }`.
+1. Validate the prompt and the authenticated user's quotas.
+2. Generate independent drafts from Inventor, Analyst and Builder (in parallel if possible).
+3. Have Critic evaluate the drafts and name assumptions, weaknesses and disagreements.
+4. Have Synthesizer write the final answer from the drafts and critique, keeping uncertainty and unresolved disagreements visible.
+5. Return `{ "result", "drafts", "critique" }`.
 
-The archive supplied for this edit contained the built frontend assets only, not the backend source, so this endpoint is not implemented in this bundle.
+In local mode (no server), `lyra-local.js` implements this endpoint in the browser with the connected AI provider.
