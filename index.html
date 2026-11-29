@@ -14,9 +14,15 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet" />
     <script>
-      window.__API_BASE__ = "port/8000";
+      window.__API_BASE__ = (function () {
+        try { return JSON.parse(localStorage.getItem("lyra.apiBase")) || "port/8000"; } catch (e) { return "port/8000"; }
+      })();
     </script>
-    <script type="module" crossorigin src="./assets/index-jzY3UXtW.js"></script>
+    <!-- Local mode: runs Lyra fully in the browser when no backend is reachable (e.g. GitHub Pages). -->
+    <script src="./lyra-local.js"></script>
+    <script defer src="./parallel-mind.js"></script>
+    <script defer src="./local-mode-panel.js"></script>
+    <script type="module" crossorigin src="./assets/index-lyra-v2.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/highlight-D1uru5Av.js">
     <link rel="modulepreload" crossorigin href="./assets/katex-86Hw0wAt.js">
     <link rel="stylesheet" crossorigin href="./assets/katex-CNToK3c3.css">
